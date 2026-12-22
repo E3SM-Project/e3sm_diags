@@ -1,10 +1,44 @@
 import pytest
 
-from e3sm_diags.e3sm_diags_driver import _run_serially, _run_with_dask
+from e3sm_diags.e3sm_diags_driver import (
+    ProvPaths,
+    _log_diagnostic_run_info,
+    _run_serially,
+    _run_with_dask,
+)
 from e3sm_diags.logger import _setup_child_logger
 from e3sm_diags.parameter.core_parameter import CoreParameter
 
 logger = _setup_child_logger("e3sm_diags.e3sm_diags_driver", propagate=True)
+
+
+def test_log_resolved_data_paths(tmp_path, monkeypatch, caplog):
+    monkeypatch.chdir(tmp_path)
+    data = tmp_path / "model"
+    data.mkdir()
+    (tmp_path / "climo").symlink_to(data, target_is_directory=True)
+    first = CoreParameter()
+    first.test_data_path = "climo"
+    first.reference_data_path = "obs"
+    second = CoreParameter()
+    second.test_data_path = "other"
+    paths = ProvPaths(
+        results_dir="results",
+        log_path="run.log",
+        parameter_files_path=None,
+        python_script_path=None,
+        env_yml_path=None,
+        index_html_path=None,
+    )
+
+    with caplog.at_level("INFO"):
+        _log_diagnostic_run_info(paths, [first, first, second])
+
+    assert caplog.text.count(f"Test Data Path: {data.resolve()}\n") == 1
+    assert f"Test Data Path: {tmp_path.resolve() / 'other'}\n" in caplog.text
+    assert f"Reference Data Path: {tmp_path.resolve() / 'obs'}\n" in caplog.text
+    assert caplog.text.count("Reference Data Path:") == 1
+    assert first.test_data_path == "climo"
 
 
 class TestRunDiag:

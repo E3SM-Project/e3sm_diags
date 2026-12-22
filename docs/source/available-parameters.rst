@@ -13,6 +13,11 @@ Parameters for diagnostics
 The parameters below are ones related to test/reference
 specifications related to file I/O.
 
+The run header lists the absolute paths for ``test_data_path`` and
+``reference_data_path`` in the console and log file. It resolves symbolic
+links in these paths before diagnostics start and lists each distinct path
+once per role. It does not follow individual files inside the directories.
+
 -  **case_id**: The name of the folder where the results (plots and
    nc files) will be stored for a single run. ex: ``results_dir/case_id``
 -  **debug**: If ``True``, stops running all of the diagnostics on the first failure.
