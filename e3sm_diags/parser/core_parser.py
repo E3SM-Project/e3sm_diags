@@ -474,6 +474,13 @@ class CoreParser:
         )
 
         self.parser.add_argument(
+            "--short_ref_name",
+            dest="short_ref_name",
+            help="User-defined reference name.",
+            required=False,
+        )
+
+        self.parser.add_argument(
             "--diff_name",
             dest="diff_name",
             help="Name of the difference variable.",

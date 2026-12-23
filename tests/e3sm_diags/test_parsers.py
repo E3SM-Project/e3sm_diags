@@ -76,6 +76,7 @@ class TestCoreParser:
             "reference_name",
             "test_name",
             "short_test_name",
+            "short_ref_name",
             "diff_name",
             "main_title",
             "reference_title",
