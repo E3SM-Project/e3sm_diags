@@ -1,5 +1,8 @@
+from collections.abc import Callable
+
 import pytest
 
+from e3sm_diags import e3sm_diags_driver
 from e3sm_diags.e3sm_diags_driver import _run_serially, _run_with_dask
 from e3sm_diags.logger import _setup_child_logger
 from e3sm_diags.parameter.core_parameter import CoreParameter
@@ -57,3 +60,11 @@ class TestRunDiag:
 
         with pytest.raises(ValueError):
             _run_with_dask([parameter])
+
+
+class TestCli:
+    def test_returns_none_so_the_command_exits_with_zero(self, monkeypatch):
+        monkeypatch.setattr(e3sm_diags_driver, "main", lambda: [CoreParameter()])
+        command: Callable[[], object] = e3sm_diags_driver.cli
+
+        assert command() is None

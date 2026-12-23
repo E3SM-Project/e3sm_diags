@@ -465,6 +465,15 @@ def main(parameters=[]) -> list[CoreParameter]:  # noqa B006
     return parameters_results
 
 
+def cli() -> None:
+    """Run ``main()`` as the ``e3sm_diags`` command.
+
+    The command exits with the return value of this function, so the list of
+    parameters returned by ``main()`` would be reported as a failure.
+    """
+    main()
+
+
 def _log_diagnostic_run_info(prov_paths: ProvPaths):
     """Logs information about the diagnostic run.
 
