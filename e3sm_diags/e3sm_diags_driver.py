@@ -419,7 +419,7 @@ def main(parameters=[]) -> list[CoreParameter]:  # noqa B006
     prov_paths = save_provenance(
         parameters[0].results_dir, parser, parameters[0].no_viewer
     )
-    _log_diagnostic_run_info(prov_paths)
+    _log_diagnostic_run_info(prov_paths, parameters)
 
     # Perform the diagnostic run
     # --------------------------
@@ -465,7 +465,7 @@ def main(parameters=[]) -> list[CoreParameter]:  # noqa B006
     return parameters_results
 
 
-def _log_diagnostic_run_info(prov_paths: ProvPaths):
+def _log_diagnostic_run_info(prov_paths: ProvPaths, parameters: list[CoreParameter]):
     """Logs information about the diagnostic run.
 
     This method is useful for tracking the provenance of the diagnostic run
@@ -481,6 +481,8 @@ def _log_diagnostic_run_info(prov_paths: ProvPaths):
     ----------
     prov_paths : ProvPaths
         The paths to the provenance files.
+    parameters : list[CoreParameter]
+        Run parameters whose input directories are resolved before diagnostics start.
 
     Notes
     -----
@@ -522,6 +524,17 @@ def _log_diagnostic_run_info(prov_paths: ProvPaths):
         index_html_path,
     ) = prov_paths.values()
 
+    # Resolve directories while links created by the workflow still exist.
+    # Many diagnostics share the same paths, so log each one once per role.
+    data_paths: list[str] = []
+    for label, attribute in (
+        ("Test", "test_data_path"),
+        ("Reference", "reference_data_path"),
+    ):
+        paths = dict.fromkeys(getattr(p, attribute) for p in parameters)
+        resolved = dict.fromkeys(os.path.realpath(path) for path in paths if path)
+        data_paths.extend(f"{label} Data Path: {path}\n" for path in resolved)
+
     logger.info(
         f"\n{'=' * 80}\n"
         f"E3SM Diagnostics Run\n"
@@ -534,6 +547,7 @@ def _log_diagnostic_run_info(prov_paths: ProvPaths):
         f"Python Script Path: {python_script_path}\n"
         f"Environment YML Path: {env_yml_path}\n"
         f"Provenance Index HTML Path: {index_html_path}\n"
+        f"{''.join(data_paths)}"
         f"{'=' * 80}\n"
     )
 
